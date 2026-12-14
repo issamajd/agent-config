@@ -1,16 +1,20 @@
 ---
 name: smoothit
-description: Make a UI interaction feel smooth. Records it, has opus and gpt-6.2-sol judges score it against the motion definition (instant, attached, continuous, physical, no dropped frames), fixes the causes in code, and proves the fix with a second scored recording. Use when the user types /smoothit or says a screen, control or gesture feels dull, laggy, janky, stiff or not smooth. For making it look alive (glass, stretch, magnify), use aliveit.
+description: >-
+  Make a UI interaction feel smooth. Use for /smoothit, $smoothit or a screen,
+  control or gesture that feels dull, laggy, janky, stiff or not smooth.
+  Have two independent judges score a recording, fix the causes in code,
+  then record and score the same gestures again. For glass, stretch or
+  magnification, use aliveit.
 ---
 
 # smoothit
 
 The user named an interaction that feels dull. Make it feel right without changing how it
-looks. Read `motion.md` beside this file first: it holds the definition (rules 1 to 5 are this
-skill's scope), the score scale, how to capture and how the judges run.
+looks. Read [motion.md](motion.md) beside this file first. It covers rules 1 to 5 for this
+skill, the score scale, capture and how to run the judges in each tool.
 
-You do not score anything yourself, and gpt-6.2-sol only judges. You, or an opus agent for a
-large change, write every fix.
+You write the fixes. Leave scoring to the two independent judges.
 
 ## 1. Pin down the interaction
 

@@ -11,8 +11,8 @@
 #               full-screen sheet. Frame timing is kept as recorded.
 #   --timeline  one gesture per line, tab-separated: start seconds, end
 #               seconds, label (record-mock.mjs writes one). Adds one sheet per
-#               gesture, so a gesture that got no visible response still has
-#               evidence.
+#               gesture. Label continuous gestures with drag, swipe, flick,
+#               pan or scroll so long stalls stay inside the motion segment.
 #
 # Writes into <out-dir>:
 #   control.mp4     the cropped video (only with --crop)
@@ -84,17 +84,32 @@ ffmpeg -v error -i "$video" \
   | awk 'BEGIN{print "time\tgap_ms\tenergy"} {gap = NR == 1 ? 0 : ($1 - p) * 1000; printf "%.3f\t%.0f\t%.2f\n", $1, gap, $2; p = $1}' \
   > "$out/frames.tsv"
 
-# Segments: runs of moving frames, merged across pauses shorter than 150 ms.
+# Normally a pause of 150 ms separates two motions. During a continuous gesture
+# it can be a stall. Keep both moving frames in the same segment when the
+# timeline puts them inside one drag. A long press can be still by design.
 # Hitches: inside a segment, 3+ still frames in a row, or a frame gap >= 50 ms
 # after the first moving frame (the gap before it is the screen at rest).
 awk -v moving="$MOVING" -v still="$STILL" -F'\t' '
-  NR == 1 { next }
+  function sameGesture(a, b, j) {
+    for (j = 1; j <= gestures; j++)
+      if (a >= starts[j] && b <= ends[j]) return 1
+    return 0
+  }
+  FILENAME == ARGV[1] {
+    if ($1 !~ /^#/ && tolower($3) ~ /(^|[^a-z])(drag|swipe|flick|pan|scroll)([^a-z]|$)/) {
+      starts[++gestures] = $1; ends[gestures] = $2
+    }
+    next
+  }
+  FNR == 1 { next }
   { t[++n] = $1; g[n] = $2; e[n] = $3 }
   END {
     nseg = 0
     for (i = 1; i <= n; i++) {
       if (e[i] <= moving) continue
-      if (nseg > 0 && t[i] - se[nseg] < 0.15) { se[nseg] = t[i]; sl[nseg] = i }
+      if (nseg > 0 && (t[i] - se[nseg] < 0.15 || sameGesture(se[nseg], t[i]))) {
+        se[nseg] = t[i]; sl[nseg] = i
+      }
       else { nseg++; ss[nseg] = t[i]; se[nseg] = t[i]; sf[nseg] = i; sl[nseg] = i }
     }
     printf "segments\t%d\n", nseg > "/dev/stdout"
@@ -114,7 +129,7 @@ awk -v moving="$MOVING" -v still="$STILL" -F'\t' '
       printf "%.3f %.3f\n", ss[s], se[s] > "'"$out"'/.segments"
     }
     printf "hitches total\t%d\npauses total\t%d\n", total, ptotal
-  }' "$out/frames.tsv" > "$out/report.txt"
+  }' "${timeline:-/dev/null}" "$out/frames.tsv" > "$out/report.txt"
 
 # sheet <name> <from-seconds> <to-seconds> <fps> <label>: one contact sheet of
 # that window, logged in sheets.txt.

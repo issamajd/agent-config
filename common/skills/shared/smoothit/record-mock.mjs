@@ -2,8 +2,8 @@
 //
 //   node record-mock.mjs <mock.html> <out-dir> [--viewport 402x874]
 //
-// Run it from a directory where `playwright` or `@playwright/test` is installed
-// (a web app in the repo usually has it); nothing is installed for you.
+// Run it from a directory with playwright or @playwright/test that supports
+// page.screencast. Its first frame supplies the time origin for the timeline.
 //
 // The mock marks its touch targets with `data-target`, in order (the tabs of a
 // tab bar, the stops of a slider). Two or more are needed. The gestures, the
@@ -24,8 +24,9 @@
 // so this records at 1x; crop and upscale in motion-report.sh. Drags follow
 // the wall clock, so each takes the time it asks for however slow a step is.
 import { createRequire } from 'node:module';
-import { mkdirSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const args = process.argv.slice(2);
 const [mock, out] = args;
@@ -51,10 +52,13 @@ const browser = await chromium.launch();
 const context = await browser.newContext({
   viewport: { width: W, height: H },
   deviceScaleFactor: 1,
-  recordVideo: { dir: out, size: { width: W, height: H } },
 });
-const t0 = Date.now();
 const page = await context.newPage();
+if (!page.screencast) {
+  console.error('record-mock: this Playwright version lacks page.screencast. Use a version that supports it.');
+  await browser.close();
+  process.exit(2);
+}
 await page.addInitScript(() => {
   addEventListener('DOMContentLoaded', () => {
     const dot = document.createElement('div');
@@ -65,7 +69,14 @@ await page.addInitScript(() => {
     addEventListener('pointerup', () => { dot.style.display = 'none'; }, true);
   });
 });
-await page.goto('file://' + path.resolve(mock));
+await page.goto(pathToFileURL(mock).href);
+// Page startup can take hundreds of milliseconds before the first encoded frame.
+let firstFrame;
+await page.screencast.start({
+  path: path.join(out, 'video.webm'),
+  size: { width: W, height: H },
+  onFrame: ({ timestamp }) => { firstFrame ??= timestamp; },
+});
 await page.waitForTimeout(1500);
 
 const targets = await page.$$eval('[data-target]', (els) =>
@@ -78,15 +89,19 @@ if (targets.length < 2) {
 const T0 = targets[0], T1 = targets[1], Tn = targets[targets.length - 1];
 const mid = { x: (T1.x + Tn.x) / 2, y: (T1.y + Tn.y) / 2 };
 
-const now = () => (Date.now() - t0) / 1000;
+// Playwright assigns each frame to the 25 fps time slot that contains it.
+const videoTime = () => (Math.floor((Date.now() - firstFrame) * 25 / 1000) / 25).toFixed(3);
 const rows = [];
-async function gesture(label, run) {
-  const start = now();
+const m = page.mouse;
+async function gesture(label, target, run) {
+  await m.move(target.x, target.y);
+  const start = videoTime();
+  await m.down();
   await run();
-  rows.push([start.toFixed(2), now().toFixed(2), label]);
+  await m.up();
+  rows.push([start, videoTime(), label]);
   await page.waitForTimeout(1300);
 }
-const m = page.mouse;
 async function drag(from, to, ms) {
   const start = Date.now();
   for (;;) {
@@ -97,22 +112,24 @@ async function drag(from, to, ms) {
   }
 }
 
-await gesture('1 tap T1', async () => { await m.move(T1.x, T1.y); await m.down(); await page.waitForTimeout(90); await m.up(); });
-await gesture('2 hold T0 1.5 s', async () => { await m.move(T0.x, T0.y); await m.down(); await page.waitForTimeout(1500); await m.up(); });
-await gesture('3 slow drag T0 -> Tn 1.6 s', async () => { await m.move(T0.x, T0.y); await m.down(); await drag(T0, Tn, 1600); await m.up(); });
-await gesture('4 fast flick Tn -> T0 150 ms', async () => { await m.move(Tn.x, Tn.y); await m.down(); await drag(Tn, T0, 150); await m.up(); });
-await gesture('5 interrupt: drag, reverse to T1, release, tap Tn while settling', async () => {
-  await m.move(T0.x, T0.y); await m.down();
+if (!Number.isFinite(firstFrame) || firstFrame > Date.now()) {
+  await browser.close();
+  throw new Error('record-mock: missing video frames before the first gesture');
+}
+await gesture('1 tap T1', T1, () => page.waitForTimeout(90));
+await gesture('2 hold T0 1.5 s', T0, () => page.waitForTimeout(1500));
+await gesture('3 slow drag T0 -> Tn 1.6 s', T0, () => drag(T0, Tn, 1600));
+await gesture('4 fast flick Tn -> T0 150 ms', Tn, () => drag(Tn, T0, 150));
+await gesture('5 interrupt: drag, reverse to T1, release, tap Tn while settling', T0, async () => {
   await drag(T0, mid, 450); await drag(mid, T1, 250); await m.up();
   await page.waitForTimeout(120);
-  await m.move(Tn.x, Tn.y); await m.down(); await page.waitForTimeout(80); await m.up();
+  await m.move(Tn.x, Tn.y); await m.down(); await page.waitForTimeout(80);
 });
 await page.waitForTimeout(700);
 
+await page.screencast.stop();
 await context.close();
 await browser.close();
-const webm = readdirSync(out).find((f) => f.endsWith('.webm') && f !== 'video.webm');
-renameSync(path.join(out, webm), path.join(out, 'video.webm'));
 const tsv = rows.map((r) => r.join('\t')).join('\n') + '\n';
 writeFileSync(path.join(out, 'timeline.tsv'), tsv);
 process.stdout.write(tsv);

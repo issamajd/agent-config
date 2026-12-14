@@ -1,6 +1,7 @@
 # Motion: definition, capture and judging
 
-Shared by `smoothit` and `aliveit`. Both skills read this file; neither restates it.
+`smoothit` and `aliveit` share this file. Both scripts live beside it. Use the installed
+`smoothit` directory as `$motion` in the Bash examples. Use Git Bash on Windows.
 
 ## The definition
 
@@ -45,8 +46,14 @@ Each judge scores every rule in scope from 0 to 10 and gives one overall score.
 The overall score is the judge's own judgement, not an average, and it can be no higher than
 the lowest rule score plus 1. One bad hitch spoils an otherwise perfect interaction.
 
-**The bar is 8.** Anything shown to the user, and anything called done, needs an overall 8 or
-higher from **both** judges.
+Both judges must give a playable mock at least 8 overall. For a finished build, both must
+also give every required rule at least 8. Report baseline scores and failed checks as they are.
+
+Keep measurements separate from visual judgments. A 25 fps video samples about every 40 ms.
+It can show a jump, but it cannot establish first-frame latency or prove 120 Hz rendering.
+Use device frame timing for a measured frame rate. Label visible hitches as observations.
+When the evidence cannot establish a required rule, mark it unverified and say what evidence
+is missing. Continue with the other rules and keep the final result provisional.
 
 ## Capture
 
@@ -87,24 +94,26 @@ wait or find what is busy; when it is not yours to stop, say so in the judges' p
     tap lands well after the first settles, so it cannot interrupt. XCUITest's
     `press(forDuration:thenDragTo:)` can hold then drag. When no tool can interrupt, say so and
     let the judges score interruption from the code.
-- **HTML mocks**: `record-mock.mjs` beside this file, run from a directory where Playwright is
-  installed. The mock marks its touch targets with `data-target` (added alongside whatever
-  attributes the mock already uses), and the recorder plays the five gestures on them, draws a
-  touch dot, and writes `video.webm` and `timeline.tsv`. Playwright video runs at about 25 fps:
-  good for continuity and look, not for rule 5.
+- For **HTML mocks**, run `record-mock.mjs` beside this file from a project with Playwright
+  that supports `page.screencast`. Mark touch targets with `data-target`. The recorder plays
+  the five gestures, draws a touch dot and writes `video.webm` and `timeline.tsv`. It times
+  each gesture relative to the first recorded frame. The 25 fps video shows continuity
+  and appearance. Leave rule 5 unverified.
 
 **Report:**
 
 ```bash
-~/.claude/skills/smoothit/motion-report.sh <video> <out-dir> --crop W:H:X:Y --timeline <timeline.tsv>
+bash "$motion/motion-report.sh" "$video" "$out" --crop "$crop" --timeline "$timeline"
 ```
 
 - `--crop` the control plus some room around it (a tab bar: the bottom 160 pt). A small control
   is unreadable on a full-screen sheet. The crop keeps the recording's own frame timing; a plain
   re-encode of a simulator recording drifts every time in the report.
-- `--timeline` takes tab-separated `start  end  label` lines in seconds from the video's start,
-  and adds one sheet per gesture (`gesture-NN.png`, 10 fps): a gesture that got no response has
-  no motion, so without it the most damning evidence has no sheet.
+- `--timeline` takes tab-separated `start  end  label` lines in seconds from the video's start.
+  It adds a 10 fps sheet per gesture, even when the control never responds. Include the word
+  `drag`, `swipe`, `flick`, `pan` or `scroll` in the label for continuous gestures. The report
+  checks for stalls between moving frames within each such gesture. Elsewhere, gaps of
+  150 ms or more separate motion segments so a deliberate hold can stay still.
 - It also writes one sheet per burst of motion (`sheet-NN.png`, 30 fps), `sheets.txt` naming the
   window of every sheet, and `report.txt` with the hitches: a gap of 50 ms or more, or 3+ frozen
   frames while something moves. Two-frame pauses are listed but not counted; in a drag they are
@@ -128,25 +137,88 @@ put a number on it. A blocked round does not count toward the three. After three
 captures in a row, call the judges anyway and let their scores say how far off it is.
 Baselines and the native control are never pre-checked: they are scored as they are.
 
-## The judges
+## Mock authors and judges
 
-You never score anything yourself. Two judges score independently, both on high effort,
-launched in the same turn so they run in parallel:
+For `aliveit`, give each of the three Opus authors its own brief and folder. Keep that
+author's session for revisions. The main agent builds the user's pick and handles fixes.
 
-- **opus-5.5**: `Agent`, `model: 'opus'`, `effort: 'high'`, label `judge:opus-<topic>`. It reads
-  the images itself with the Read tool. The Agent tool takes no schema, so the JSON shape is in
-  the prompt; save its reply to a file.
-- **gpt-6.2-sol**: `codex-runner`, label `gpt-6.2-sol:judge-<topic>`, `--mode judge
-  --effort high`, one `--image FILE` flag per sheet, each written out in full. Check its summary
-  says `CODEX_MODEL=gpt-6.2-sol`. If the runner has not handed back after the run finished, read
-  the result yourself: `~/.claude/bin/codex-run.sh status --id <id>`, then `report.md` in the run
-  directory. gpt-6.2-sol only ever judges in these skills; it never creates a mock, writes a fix
-  or edits a file.
+For each capture, launch two fresh, independent judges in parallel at high effort.
+Neither judge writes code. Never score your own work or reuse an author's session to judge.
+Give both judges the same prompt below, the sheets, `sheets.txt`, `report.txt`, the timeline
+and relevant source files. Include the screen and design references for mocks. Exclude
+previous scores, author notes and your own opinions. Remove the author's build note from
+the judging copy of the HTML. Name every image in the prompt and tell Opus to open each
+with Read. Both tools use `runner="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/bin/codex-run.sh"`.
 
-Each judge gets the same packet and nothing else: the right prompt below, the sheets,
-`sheets.txt`, `report.txt`, the timeline and, when judging code or a mock, the paths of its
-source files. Never pass along your own opinion, the creator's reasoning, or the other judge's
-scores. A judge that knows the expected answer stops being a judge.
+### In Claude Code
+
+- For mock authors, launch three `Agent` calls with `model: 'opus'` in one turn. Send revisions
+  to the original agent for that direction.
+- For a large `smoothit` fix, you can delegate implementation to a separate Opus agent.
+- For the Opus judge, use a fresh `Agent` with `model: 'opus'`, `effort: 'high'` and label
+  `judge:opus-<topic>`. Include the JSON format in the prompt and save the reply.
+- For the GPT judge, use `codex-runner` with label `gpt-6.2-sol:judge-<topic>`, a unique run ID,
+  `--mode judge --effort high` and one explicit `--image FILE` per image.
+
+### In Codex
+
+Use the signed-in Claude Code CLI for Opus. Run each call from a folder containing only
+its `prompt.md` and the files named in that prompt. Copy relevant source and images there
+so Read can open them. Keep replies outside the folder. Use absolute paths for output.
+
+```bash
+opus=(claude --print --model claude-opus-5-5 --effort high --output-format json
+      --safe-mode --restricted --strict-mcp-config --permission-mode dontAsk
+      --tools Read --allowedTools Read)
+```
+
+For each mock, request raw self-contained HTML with the gestures and native build note in
+an HTML comment. Run the three calls concurrently in their separate folders. Save each
+response's `result` as that author's HTML file. For revisions, use the same folder and
+`session_id` with a fresh prompt containing both judges' notes.
+
+```bash
+if [ -n "${session_id:-}" ]; then
+  "${opus[@]}" --resume "$session_id" < revision.md > "$reply"
+else
+  "${opus[@]}" < prompt.md > "$reply"
+fi
+```
+
+For judging, run these commands concurrently from the same clean evidence folder.
+Use a fresh `$id` per capture. Put all sheets and reference images in the folder's top
+level as PNG or JPEG files. Check both exit codes.
+
+```bash
+"${opus[@]}" --no-session-persistence < prompt.md > "$reply" &
+opus_pid=$!
+
+runner="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/bin/codex-run.sh"
+images=()
+for image in ./*.png ./*.jpg ./*.jpeg; do
+  if [ -f "$image" ]; then images+=(--image "$image"); fi
+done
+bash "$runner" start --mode judge --effort high --id "$id" --repo "$PWD" \
+  --prompt "$PWD/prompt.md" "${images[@]}" &
+gpt_pid=$!
+opus_exit=0
+gpt_exit=0
+wait "$opus_pid" || opus_exit=$?
+wait "$gpt_pid" || gpt_exit=$?
+printf 'Opus exit %s, GPT exit %s\n' "$opus_exit" "$gpt_exit"
+```
+
+For every Claude CLI call, check the exit code, `subtype: success`, a nonempty `result`
+and `claude-opus-5-5` in `modelUsage`. Parse the judge's `result` as JSON. Keep the outer
+response for its session ID and model information.
+
+### Check both results
+
+Check the GPT summary for `CODEX_RESULT=ok` and `CODEX_MODEL=gpt-6.2-sol`. Read the JSON
+from `CODEX_REPORT` or `CODEX_REPORT_WIN`. If the runner hasn't returned, use
+`bash "$runner" status --id "$id"` and check the run's `summary` and `report.md`.
+If a judge fails, returns invalid scores or uses the wrong model, retry that judge on the
+same evidence. Report any remaining failure and leave the round incomplete.
 
 ### Prompt for a capture of the app (rules 1 to 6, or the subset in scope)
 
@@ -164,10 +236,12 @@ Evidence: motion sheets sheet-NN.png and gesture sheets gesture-NN.png (sheets.t
 one's window and frame rate; frames read left to right, top to bottom), report.txt,
 [source files, if any].
 
-For each rule: a score from 0 to 10, the frames that justify it (sheet and position, or the
-time from report.txt), and for any score under 8 the concrete change that would raise it.
-Then an overall score (no higher than your lowest rule score plus 1) and one sentence on the
-single biggest problem. Do not edit any files.
+For each rule, give a score from 0 to 10, the frames or measurements that justify it and
+the concrete change that would raise any score under 8. Use null for a rule the evidence
+cannot establish and explain what is missing. Separate visible hitches from measured frame
+timing. Only device evidence can support rule 5.
+Give an overall score at most one point above the lowest scored rule, or null if none
+could be scored. Describe the biggest problem in one sentence. Do not edit any files.
 
 Reply as JSON only:
 {"rules": [{"rule": "instant", "score": 0, "evidence": "", "fix": ""}],
@@ -213,7 +287,8 @@ Put both judges side by side; do not average them away.
 | **Overall** | **6** | **6** | |
 ```
 
-- The gate uses each judge's own overall score: 8 or higher from both, or it does not pass.
+- Apply the thresholds in "Score scale" to each judge separately. A required null score
+  leaves that check open. Never treat it as a pass or a zero.
 - When the judges differ by 3 or more on a rule, open the frames they cite and say which one
   the evidence supports, without changing either score.
 - A fix one judge proposes is a lead, not an instruction. Check it against the code first.
