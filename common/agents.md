@@ -17,6 +17,10 @@ Here are my preferences so we can be more aligned as we work together.
 - Keep comments up to date! When making changes, it's important to keep things in sync.
 - No ticket or PR references in code comments (no "S4ASSETS-2301", no "see PR 21"). Comments say what the code does and why; the issue key belongs in the commit message and PR description.
 
+## Writing
+
+- Follow the `unslop` skill in everything you write: replies, docs, comments, commit messages and PR descriptions. Load it before writing prose if it isn't already in context.
+
 ## Questions are read-only
 
 - A question is a request for an answer, not for changes. If the message opens with "how hard would it be", "what are your thoughts", "why does", "should we", "is it possible", "can X do Y", or otherwise asks rather than instructs: answer it, and do not edit files.

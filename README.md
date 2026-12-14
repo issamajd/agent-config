@@ -50,6 +50,10 @@ directory; say yes.
 - **Skill**: put a folder with a `SKILL.md` under the right layer and audience, e.g.
   `common/skills/shared/my-skill/`. Run `./install.sh`. A later layer wins if two layers define
   the same skill name.
+- **Third-party skill**: add its repo as a submodule under `vendor/` and point a
+  `<name>.link` file at its skill folder, e.g. `common/skills/shared/design-taste-frontend.link`
+  holds `vendor/taste-skill/skills/taste-skill`. `install.sh` fetches submodules at their pinned
+  commit. To upgrade: `git submodule update --remote vendor/<repo>`, review, commit.
 - **Profile**: create `profiles/<name>/` with the shape above. Point a machine at it with
   `./install.sh --profile <name>`.
 - **Machine**: see "First install".
