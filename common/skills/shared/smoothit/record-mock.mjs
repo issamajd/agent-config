@@ -18,7 +18,8 @@
 // Writes video.webm, timeline.tsv (start, end, label per gesture, seconds from
 // the start of the video, for motion-report.sh --timeline) and prints the
 // timeline. A translucent red dot drawn by the recorder, not the mock, shows
-// where the pointer is while it is down.
+// where the pointer is while it is down. Text selection and native dragging
+// are turned off, as on a touch screen.
 //
 // Playwright draws video at CSS-pixel scale whatever the device scale factor,
 // so this records at 1x; crop and upscale in motion-report.sh. Drags follow
@@ -61,6 +62,12 @@ if (!page.screencast) {
 }
 await page.addInitScript(() => {
   addEventListener('DOMContentLoaded', () => {
+    // A touch screen never selects text on a drag. In a browser, a drag that
+    // starts on text the previous drag selected turns into drag-and-drop and
+    // cancels the pointer, so the recording freezes with the finger down.
+    const noSelect = document.createElement('style');
+    noSelect.textContent = '* { user-select: none !important; -webkit-user-drag: none !important; }';
+    document.head.appendChild(noSelect);
     const dot = document.createElement('div');
     dot.style.cssText = 'position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(255,40,40,.35);border:2px solid rgba(255,40,40,.8);pointer-events:none;z-index:2147483647;display:none';
     document.body.appendChild(dot);

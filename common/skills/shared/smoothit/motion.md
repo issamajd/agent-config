@@ -112,8 +112,9 @@ bash "$motion/motion-report.sh" "$video" "$out" --crop "$crop" --timeline "$time
 - `--timeline` takes tab-separated `start  end  label` lines in seconds from the video's start.
   It adds a 10 fps sheet per gesture, even when the control never responds. Include the word
   `drag`, `swipe`, `flick`, `pan` or `scroll` in the label for continuous gestures. The report
-  checks for stalls between moving frames within each such gesture. Elsewhere, gaps of
-  150 ms or more separate motion segments so a deliberate hold can stay still.
+  checks for stalls between moving frames within each such gesture and the 600 ms settle
+  after it. Elsewhere, gaps of 150 ms or more separate motion segments so a deliberate hold
+  can stay still.
 - It also writes one sheet per burst of motion (`sheet-NN.png`, 30 fps), `sheets.txt` naming the
   window of every sheet, and `report.txt` with the hitches: a gap of 50 ms or more, or 3+ frozen
   frames while something moves. Two-frame pauses are listed but not counted; in a drag they are

@@ -12,7 +12,8 @@
 #   --timeline  one gesture per line, tab-separated: start seconds, end
 #               seconds, label (record-mock.mjs writes one). Adds one sheet per
 #               gesture. Label continuous gestures with drag, swipe, flick,
-#               pan or scroll so long stalls stay inside the motion segment.
+#               pan or scroll so long stalls stay inside the motion segment,
+#               up to 600 ms after release.
 #
 # Writes into <out-dir>:
 #   control.mp4     the cropped video (only with --crop)
@@ -86,7 +87,8 @@ ffmpeg -v error -i "$video" \
 
 # Normally a pause of 150 ms separates two motions. During a continuous gesture
 # it can be a stall. Keep both moving frames in the same segment when the
-# timeline puts them inside one drag. A long press can be still by design.
+# timeline puts them inside one drag or its 600 ms settle after release, so a
+# freeze right after a flick still counts. A long press can be still by design.
 # Hitches: inside a segment, 3+ still frames in a row, or a frame gap >= 50 ms
 # after the first moving frame (the gap before it is the screen at rest).
 awk -v moving="$MOVING" -v still="$STILL" -F'\t' '
@@ -97,7 +99,7 @@ awk -v moving="$MOVING" -v still="$STILL" -F'\t' '
   }
   FILENAME == ARGV[1] {
     if ($1 !~ /^#/ && tolower($3) ~ /(^|[^a-z])(drag|swipe|flick|pan|scroll)([^a-z]|$)/) {
-      starts[++gestures] = $1; ends[gestures] = $2
+      starts[++gestures] = $1; ends[gestures] = $2 + 0.6
     }
     next
   }
