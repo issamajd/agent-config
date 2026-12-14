@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<!--
+  Page scaffold for html-communication. A starting point, not a mold.
+
+  Laid out as a plan (see references/plan-anatomy.md). For an explanation, keep the title and
+  lede, delete the blocks marked "plan only" (decision, key figures, steps at a glance, the
+  approval footer), and swap the sections for the subject's own: what it is, how it works,
+  why, traps, next.
+
+  The look is this skill's own and stays the same on every page. Don't swap it for the
+  claude-artifacts guide's style cards. Only a subject with its own design system (a brand, a
+  product's tokens) restyles the variables in :root.
+
+  Already handled, keep it intact when restyling:
+  - Themes: the viewer sets data-theme="light", "dark" or nothing on <html>; all three work
+    through light-dark() and color-scheme.
+  - Phones: nothing widens a 360px screen; long words wrap, inline code breaks between words
+    and after slashes but never inside a flag, and the files table stacks into labelled rows.
+  - Commands: put them in .cmd blocks; the script at the end adds the Copy button.
+  - Loads only Google Fonts, with system fallbacks, so it works as a claude.ai artifact, a
+    ChatGPT Site and a local file.
+
+  Replace every {{ placeholder }}, the <title> and the claude:search meta included. Delete
+  sections you don't use together with their entry in the section links, and add a link for
+  any section you add. Headings state their point.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ Two to four words naming the subject }}</title>
+<meta name="claude:search" content="{{ Two to four plain sentences: what the page is, what a reader does with it, how it looks. }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff,#081c25);--band:light-dark(#dff1f7,#103646);
+  --ink:light-dark(#06222e,#e8f4f8);--soft:light-dark(#2f4a55,#a9c3cc);
+  --line:light-dark(#c9e2ea,#21495a);--tint:light-dark(#eef8fb,#0c2a36);
+  --hot:#ff2e7e;--hot-ink:light-dark(#c8105a,#ff6fa3);
+  --new:light-dark(#0b7a4b,#4fd39a);--del:light-dark(#b3261e,#ff8a80);
+  --head:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --body:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"Cascadia Code","SF Mono",Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);overflow-x:clip;overflow-wrap:break-word}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
+h1,h2,h3{font-family:var(--head);font-weight:500;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(20px,4vw)}
+code,pre,td:first-child{font-family:var(--mono);font-variant-ligatures:none}
+/* Inline code wraps between words and after slashes, never inside a flag: the script at the
+   end puts each piece in a .nw span. */
+code{font-size:.88em;background:var(--tint);border:1px solid var(--line);border-radius:5px;padding:1px 5px;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone}
+.nw{white-space:nowrap}
+
+/* Header band: title and lede on the left, figures and steps at a glance on the right */
+header{background:var(--band);padding:48px 0 36px}
+.hero{display:grid;gap:28px 56px}
+@media(min-width:1000px){.hero{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:end}}
+h1{font-size:clamp(32px,6vw,52px);max-width:22ch}
+.lede{font-size:17px;color:var(--soft);max-width:62ch;margin-top:16px}
+.decide{margin-top:20px;padding:12px 16px;border-inline-start:4px solid var(--hot);background:var(--bg);max-width:62ch}
+.decide b{color:var(--hot-ink)}
+.figs{display:flex;flex-wrap:wrap;gap:12px 40px;margin:0;padding:0}
+.figs div{display:flex;flex-direction:column-reverse}
+.figs dt{font-size:14px;color:var(--soft)}
+.figs dd{margin:0;font:500 30px/1.1 var(--head)}
+.glance{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px;counter-reset:g}
+.glance li{display:flex;gap:8px;align-items:center;padding:8px 14px;background:var(--bg);border-radius:999px;font-size:14px}
+.glance li::before{content:counter(g);counter-increment:g;font:600 13px var(--head);color:var(--hot-ink)}
+
+/* Section links: one unwrapped row, lined up with the content, sticky on wide screens */
+nav.scroll{display:flex;gap:20px;padding:12px max(20px,4vw);padding-inline:max(20px,4vw,calc((100% - 1240px)/2 + 4vw));
+  border-bottom:1px solid var(--line);background:var(--bg);font-size:14px;white-space:nowrap}
+nav a{color:var(--soft);text-decoration:none}nav a:hover,nav a:focus-visible{color:var(--ink);text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:1}}
+
+/* Sections */
+section{padding:44px 0 0}
+h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:16px;max-width:30ch}
+.prose{max-width:68ch;color:var(--soft)}.prose p+p{margin-top:12px}.prose strong{color:var(--ink)}
+
+/* Steps: numbering runs on across phases (the counter resets on the section, not the list) */
+#steps{counter-reset:s}
+.phase{font:500 15px var(--head);color:var(--soft);margin:24px 0 10px}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:18px;max-width:80ch}
+ol.steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 14px;counter-increment:s}
+ol.steps li::before{content:counter(s);grid-row:span 3;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--band);border:1px solid var(--line);font:600 15px var(--head)}
+ol.steps h3{font-size:19px;padding-top:7px}
+ol.steps p{color:var(--soft);margin-top:6px;max-width:68ch}
+ol.steps small{display:block;margin-top:6px;color:var(--soft);font-size:13px}
+
+/* Commands: a block with a Copy button beside it (added by the script) */
+.cmd{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;margin:12px 0;max-width:80ch;
+  background:var(--tint);border:1px solid var(--line);border-radius:8px}
+.cmd pre{margin:0;padding:14px 16px;font-size:14px;line-height:1.5}
+.cmd pre code{display:block;max-width:none;overflow:visible;white-space:pre;background:none;border:0;padding:0;font-size:inherit;line-height:inherit}
+.cmd button{margin:8px;min-height:32px;white-space:nowrap;padding:4px 12px;font:600 13px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.cmd button:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+
+/* Files table */
+table{width:100%;max-width:80ch;border-collapse:collapse;font-size:15px}
+th{text-align:start;font-weight:600;font-size:14px;color:var(--soft);padding:10px 12px;border-bottom:2px solid var(--line)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--soft)}
+td:first-child{color:var(--ink);font-size:14px;overflow-wrap:anywhere}
+.chg{font-weight:600;font-size:14px}.chg.new{color:var(--new)}.chg.edit{color:var(--hot-ink)}.chg.del{color:var(--del)}
+
+/* Lists: plain, risks, checks */
+ul.list{margin:0;padding:0;list-style:none;display:grid;gap:10px;max-width:72ch}
+ul.list li{padding-inline-start:22px;position:relative;color:var(--soft)}
+ul.list li::before{content:"";position:absolute;inset-inline-start:2px;top:.62em;width:8px;height:8px;border-radius:2px;background:var(--line)}
+ul.list li b{color:var(--ink)}
+ul.risk li::before{background:var(--hot)}
+ul.check li::before{content:"\2713";background:none;width:auto;height:auto;top:0;color:var(--new);font-weight:600}
+
+footer{margin-top:56px;padding:24px 0 48px;border-top:1px solid var(--line);color:var(--soft);font-size:15px}
+a:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-family:var(--body);color:var(--soft)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header>
+  <div class="wrap hero">
+    <div>
+      <h1>{{ The outcome, not the task }}</h1>
+      <p class="lede">{{ One or two sentences: what we're building and why this approach. }}</p>
+      <!-- Plan only, and only when the plan waits on the user. Delete otherwise. -->
+      <p class="decide"><b>Decision needed.</b> {{ The one question that blocks the work, in a line. Details under risks. }}</p>
+    </div>
+    <!-- Plan only: key figures and the steps at a glance (the only step count on the page). -->
+    <div>
+      <dl class="figs">
+        <div><dt>Scope</dt><dd>{{ Medium }}</dd></div>
+        <div><dt>Files</dt><dd>{{ 6 }}</dd></div>
+        <div><dt>Effort</dt><dd>{{ ~1 day }}</dd></div>
+      </dl>
+      <ol class="glance">
+        <li>{{ Short step title }}</li>
+        <li>{{ Short step title }}</li>
+      </ol>
+    </div>
+  </div>
+</header>
+
+<!-- Section links: one per section, in page order. Delete the nav for pages under four sections. -->
+<nav class="scroll" aria-label="Sections">
+  <a href="#overview">Overview</a><a href="#assumptions">Assumptions</a><a href="#steps">Steps</a><a href="#files">Files</a><a href="#verify">Verification</a><a href="#risks">Risks</a><a href="#out-of-scope">Out of scope</a><a href="#done">Done means</a>
+</nav>
+
+<main class="wrap">
+
+  <section id="overview">
+    <h2>{{ Heading that states the approach }}</h2>
+    <div class="prose">
+      <p>{{ What exists today and what should exist after. }}</p>
+      <p>{{ Why this approach and not the obvious alternative. }}</p>
+    </div>
+  </section>
+
+  <!-- Optional. Delete if nothing real to say. -->
+  <section id="assumptions">
+    <h2>{{ Heading: what this plan assumes }}</h2>
+    <ul class="list">
+      <li>{{ Something that must already be true. }}</li>
+      <li>{{ An assumption that changes the plan if it turns out wrong. }}</li>
+    </ul>
+  </section>
+
+  <section id="steps">
+    <h2>{{ Heading that states the arc of the steps }}</h2>
+    <!-- Phase labels for larger plans; delete them (and merge the lists) for short ones. -->
+    <p class="phase">{{ Phase 1: foundation }}</p>
+    <ol class="steps">
+      <li>
+        <h3>{{ Imperative step title }}</h3>
+        <p>{{ What happens, naming <code>path/to/file</code> and functions. Name a rejected alternative in a clause when there was one. }}</p>
+        <small>{{ src/foo.ts, ~30 lines }}</small>
+      </li>
+    </ol>
+    <p class="phase">{{ Phase 2: wiring }}</p>
+    <ol class="steps">
+      <li>
+        <h3>{{ Next step }}</h3>
+        <p>{{ ... }}</p>
+      </li>
+    </ol>
+  </section>
+
+  <section id="files">
+    <h2>{{ Heading: the scope of the change }}</h2>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th scope="col">File</th><th scope="col">Change</th><th scope="col">What and why</th></tr></thead>
+        <tbody>
+          <tr><td>{{ path/to/new.ext }}</td><td class="chg new">New</td><td>{{ what it does }}</td></tr>
+          <tr><td>{{ path/to/other.ext }}</td><td class="chg edit">Edit</td><td>{{ what changes }}</td></tr>
+          <tr><td>{{ path/to/old.ext }}</td><td class="chg del">Delete</td><td>{{ why it goes }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="verify">
+    <h2>{{ Heading: how we'll know it works }}</h2>
+    <ul class="list">
+      <li>{{ The test to add, the behavior to observe. }}</li>
+      <li>{{ Edge cases and regressions to check. }}</li>
+    </ul>
+    <!-- A command block: one per command or short sequence. Escape < > & inside. -->
+    <div class="cmd"><pre><code>{{ ./run-the-check --with-flags }}</code></pre></div>
+  </section>
+
+  <section id="risks">
+    <h2>{{ Heading: what could go wrong, what you decide }}</h2>
+    <ul class="list risk">
+      <li><b>{{ The risk or decision. }}</b> {{ The tradeoff, or the choice the user must make before work starts. }}</li>
+    </ul>
+  </section>
+
+  <!-- Optional. Delete when no reader would expect it. -->
+  <section id="out-of-scope">
+    <h2>{{ Heading: what this leaves for later }}</h2>
+    <ul class="list">
+      <li>{{ Something a reader might expect that this pass doesn't do. }}</li>
+    </ul>
+  </section>
+
+  <!-- Optional. Delete when the steps already make "done" obvious. -->
+  <section id="done">
+    <h2>{{ Heading: what done means }}</h2>
+    <ul class="list check">
+      <li>{{ A statement someone can check. }}</li>
+    </ul>
+  </section>
+
+  <!-- Plan only. -->
+  <footer>Reply to approve, or say what to change and I'll revise the plan.</footer>
+</main>
+
+<script>
+{
+  // Inline code: split into words, and words after each slash, each piece in a no-wrap span,
+  // so a line breaks between pieces (a long path at its slashes) but never inside a flag.
+  for (const c of document.querySelectorAll(':not(pre) > code')) {
+    const pieces = c.textContent.split(/(\s+)/);
+    c.textContent = '';
+    for (const w of pieces) {
+      if (!w) continue;
+      if (/^\s+$/.test(w)) { c.append(' '); continue; }
+      w.split(/(?<=\/)/).forEach((part, i) => {
+        if (i) c.append(document.createElement('wbr'));
+        const s = document.createElement('span');
+        s.className = 'nw';
+        s.textContent = part;
+        c.append(s);
+      });
+    }
+  }
+
+  // Copy buttons on command blocks. A sandboxed frame may refuse clipboard writes; then the
+  // command is selected so the reader can copy it by hand.
+  for (const box of document.querySelectorAll('.cmd')) {
+    const pre = box.querySelector('pre');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = 'Copy';
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(pre.textContent); b.textContent = 'Copied'; }
+      catch { getSelection().selectAllChildren(pre); b.textContent = 'Press Ctrl+C'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 2000);
+    });
+    box.append(b);
+  }
+}
+</script>
+</body>
+</html>
