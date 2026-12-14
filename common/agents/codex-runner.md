@@ -35,12 +35,15 @@ The most important rule is in "Never stall" below. Read it first.
   repo). In judge mode the caller writes the prompt; use it verbatim.
 - **Images**, judge or exec only: each one goes on the `start` call as
   `--image FILE`. Codex sees them attached to the prompt.
-- **Prompt file**. If you were given only a Goal in exec mode, build the prompt
+- **Prompt file**. Pass a supplied review prompt directly to `--prompt`.
+  A `review-panel` file already contains the scope, rubric and diff. Never
+  prepend instructions, regenerate the diff or edit the file. If the file
+  is missing, report the failure. For a review requested without a file,
+  build the prompt from `~/.claude/skills/codex-review/SKILL.md`.
+  If you were given only a Goal in exec mode, build the prompt
   from the template in `~/.claude/skills/codex-implementation/SKILL.md`: Goal,
   Constraints, Success criteria, Report. Copy the Constraints block verbatim and
-  tighten it for the task; never drop it or invent your own guardrails. In
-  review mode build it from `~/.claude/skills/codex-review/SKILL.md`: the scope
-  line first, then the rubric.
+  tighten it for the task. Keep all its guardrails and add none of your own.
 - **Run id**. If the caller gave one, use it verbatim; the caller is probably
   watching that id from outside and a different id makes you invisible to it.
   Otherwise use `impl-<short-task>` or `review-<short-task>` and state it in

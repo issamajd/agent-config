@@ -126,7 +126,7 @@ cmd_start() {
     else die "run dir $dir already exists — use a fresh --id"
     fi
   fi
-  cp "$prompt" "$dir/prompt.md"
+  cp "$prompt" "$dir/prompt.md" || die "failed to copy prompt: $prompt"
   : > "$dir/raw.log"
   : > "$dir/report.md"
   now > "$dir/started"
@@ -151,9 +151,11 @@ cmd_start() {
     review)
       # `codex review` takes no -m; pin the model with -c. A scope flag and a
       # custom prompt are mutually exclusive, so scope is stated in the prompt.
+      # Review ignores the global -a flag. Set approval_policy explicitly.
       # Report goes to stdout (strip the SUCCESS teardown lines); noise to stderr.
       "$TIMEOUT_BIN" -k 30 "$tmo" "$CODEX_BIN" ${PROFILE_ARGS[@]+"${PROFILE_ARGS[@]}"} ${effort_args[@]+"${effort_args[@]}"} \
-        -c "model=\"$CODEX_MODEL_PIN\"" -C "$repo" review - < "$dir/prompt.md" 2> "$dir/raw.log" \
+        -s read-only -c 'approval_policy="never"' -c "model=\"$CODEX_MODEL_PIN\"" \
+        -C "$repo" review - < "$dir/prompt.md" 2> "$dir/raw.log" \
         | grep -v '^SUCCESS: The process' > "$dir/report.md"
       rc=${PIPESTATUS[0]}
       ;;

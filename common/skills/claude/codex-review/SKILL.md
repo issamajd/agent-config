@@ -29,6 +29,11 @@ separate model's perspective, useful as a second pass on broad or risky changes.
 
 ## Workflow
 
+For a `review-panel` request, go straight to step 3. Pass the prepared file
+unchanged as `--prompt` with `--effort high`. It already contains the scope,
+rubric and diff. Return the runner summary and raw report to the coordinator,
+who handles verification and reporting.
+
 ### 1. Choose the scope line
 
 `codex review` rejects a custom prompt combined with a scope flag

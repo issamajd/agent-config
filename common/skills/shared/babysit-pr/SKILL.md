@@ -31,8 +31,8 @@ asked for it; otherwise report that the PR is ready.
    A finding on code the PR didn't change is not this PR's to fix: reply that
    it predates the PR and leave it open, unless the PR's change makes it newly
    reachable.
-5. If anything was pushed, request a `review-panel` round on the delta when the
-   skill is available, then go back to step 1.
+5. If anything was pushed, run a `review-panel` round on the delta when the
+   skill is available and post its report on the PR, then go back to step 1.
 6. Stop after 3 rounds even if threads remain. The PR has a problem the loop
    cannot settle; report what is open.
 

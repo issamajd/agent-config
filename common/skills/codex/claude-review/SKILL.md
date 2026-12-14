@@ -3,7 +3,8 @@ name: claude-review
 description: >-
   Ask Claude Opus 5.5 for an independent code review of uncommitted work, a branch
   diff or a commit. Use when the user asks for Claude or Opus to review code,
-  a second opinion or an independent model review. Keep ordinary reviews in Codex.
+  a second opinion or an independent model review. For both Opus and GPT, use
+  `review-panel`. Keep ordinary reviews in Codex.
 ---
 
 # Claude review
@@ -35,6 +36,15 @@ Use the installed skill path if Codex lives elsewhere. On macOS or Linux use
   and unrelated changes. Respect project restrictions on sharing code with Claude.
 - Pass requirements and specific questions with `--focus`. Keep your own
   conclusions out of the prompt.
+- Use `--effort high` to request high effort. Otherwise Claude uses its default.
+
+## Panel reviews
+
+When `review-panel` supplies a complete prompt and diff, use
+`python $review --panel-context <path> --effort high` from the repo root.
+The helper sends the file as the prompt. Use only the file you prepared for
+this round. Omit Git scope flags, paths and `--focus`. Use `--preview` to
+inspect the input locally. Return the raw findings to the panel coordinator.
 
 ## Verify the review
 
