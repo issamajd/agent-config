@@ -1,0 +1,4 @@
+[submodule "taste-skill"]
+	path = vendor/taste-skill
+	url = https://github.com/Leonxlnx/taste-skill
+	shallow = true

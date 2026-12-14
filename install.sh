@@ -81,19 +81,27 @@ LAYER_NAMES=(common "profile-$PROFILE" "machine-$MACHINE")
 echo "agent-config: os=$OS machine=$MACHINE profile=$PROFILE"
 
 # ---------------------------------------------------------------- skills
+# Third-party skills are git submodules under vendor/; fetch them at their pinned commits.
+git -C "$REPO" submodule update --init --quiet || echo "  warning: git submodule update failed; vendored skills may be missing" >&2
+
 # install_skills <dest> <audience>...   audiences: shared claude codex
+# A skill is a folder with a SKILL.md, or a <name>.link file holding the repo-relative
+# path of a skill folder elsewhere in the repo (used for skills nested inside vendor/).
 install_skills() {
   local dest="$1"; shift
-  local wanted="" layer aud d name
+  local wanted="" layer aud d f name
   mkdir -p "$dest"
   for layer in "${LAYERS[@]}"; do
     for aud in "$@"; do
-      for d in "$layer/skills/$aud"/*/; do
-        d="${d%/}"
-        [ -f "$d/SKILL.md" ] || continue
-        name="$(basename "$d")"
+      for d in "$layer/skills/$aud"/*/ "$layer/skills/$aud"/*.link; do
+        case "$d" in
+          *.link) [ -f "$d" ] || continue
+                  name="$(basename "$d" .link)"; f="$REPO/$(tr -d '\r\n' <"$d")" ;;
+          *)      f="${d%/}"; name="$(basename "$f")" ;;
+        esac
+        [ -f "$f/SKILL.md" ] || continue
         if [ -e "$dest/$name" ] && [ ! -L "$dest/$name" ]; then backup "$dest/$name"; fi
-        link_dir "$dest/$name" "$d"
+        link_dir "$dest/$name" "$f"
         wanted="$wanted $name"
       done
     done
