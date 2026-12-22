@@ -1,7 +1,7 @@
 ---
 name: claude-review
 description: >-
-  Ask Claude Opus 5.5 for an independent code review of uncommitted work, a branch
+  Ask Claude Opus 5.6 for an independent code review of uncommitted work, a branch
   diff or a commit. Use when the user asks for Claude or Opus to review code,
   a second opinion or an independent model review. For both Opus and GPT, use
   `review-panel`. Keep ordinary reviews in Codex.

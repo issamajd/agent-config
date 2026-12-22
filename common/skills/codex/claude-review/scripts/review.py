@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-MODEL = "claude-opus-5-5"
+MODEL = "claude-opus-5-6"
 TOOLS = "Read,Grep,Glob"
 DIFF = ["--no-color", "--no-ext-diff", "--no-textconv"]
 

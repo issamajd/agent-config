@@ -75,7 +75,7 @@ python "$HOME/.codex/skills/claude-review/scripts/review.py" --panel-context "$c
 ```
 
 On macOS or Linux use `bash` and `python3` with the same arguments and
-`"$PWD"` for the repo. The helper checks for `claude-opus-5-5`.
+`"$PWD"` for the repo. The helper checks for `claude-opus-5-6`.
 
 ### When Claude coordinates
 
@@ -119,7 +119,7 @@ DevOps. Name the actual reviewers and coordinator. Omit empty sections.
 
 ```md
 ## Review panel (round N, <short-sha>)
-Reviewers: opus-5.5 (high), gpt-6.2-sol (high). Verified by <your model slug>.
+Reviewers: opus-5.6 (high), gpt-6.2-sol (high). Verified by <your model slug>.
 
 ### Confirmed
 - **P1** `src/auth/session.ts:42` (opus, sol): <summary>. <failure scenario>.

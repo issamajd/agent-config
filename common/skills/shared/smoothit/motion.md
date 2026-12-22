@@ -168,7 +168,7 @@ its `prompt.md` and the files named in that prompt. Copy relevant source and ima
 so Read can open them. Keep replies outside the folder. Use absolute paths for output.
 
 ```bash
-opus=(claude --print --model claude-opus-5-5 --effort high --output-format json
+opus=(claude --print --model claude-opus-5-6 --effort high --output-format json
       --safe-mode --restricted --strict-mcp-config --permission-mode dontAsk
       --tools Read --allowedTools Read)
 ```
@@ -210,7 +210,7 @@ printf 'Opus exit %s, GPT exit %s\n' "$opus_exit" "$gpt_exit"
 ```
 
 For every Claude CLI call, check the exit code, `subtype: success`, a nonempty `result`
-and `claude-opus-5-5` in `modelUsage`. Parse the judge's `result` as JSON. Keep the outer
+and `claude-opus-5-6` in `modelUsage`. Parse the judge's `result` as JSON. Keep the outer
 response for its session ID and model information.
 
 ### Check both results
