@@ -7,8 +7,8 @@ description: >-
   user asks to "test this on the emulator/MEmu," "run a computer-use test,"
   "click through the app," "visually verify the screens," or wants automated
   device-level UI verification of a mobile build. Mobile/MEmu only. Do NOT use
-  for code review (codex-review) or implementation (codex-implementation), and
-  not for unit-testable logic — this is for what only a screen can show.
+  for code review (codex-review) or for unit-testable logic — this is for what
+  only a screen can show.
 ---
 
 # Codex Computer Use (MEmu)
