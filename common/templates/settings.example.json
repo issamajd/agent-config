@@ -1,5 +1,5 @@
 {
-  "model": "claude-fable-5-1[1m]",
+  "model": "claude-fable-5-2[1m]",
   "effortLevel": "high",
   "tui": "fullscreen",
   "enabledPlugins": {

@@ -78,9 +78,9 @@ Workflow's `label`). It owns the launch, the heartbeat and the never-stall
 rules, and returns the summary block and `report.md` verbatim.
 
 **Run it inline** when you are already a subagent (no nesting) or want the raw
-log at hand: follow sections 3 to 5 of
+log at hand: follow sections 2 to 4 of
 `~/.claude/agents/common/codex-runner.md` yourself with `--mode review`. That
-is the `start` call and the `Monitor` call from section 3, then end the turn.
+is the `start` call and the `Monitor` call from section 2, then end the turn.
 
 Either way the run takes minutes; never run `codex` in the foreground or by
 hand. The script's default timeout fits a review. The summary block must show
