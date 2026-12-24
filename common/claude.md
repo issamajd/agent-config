@@ -7,7 +7,7 @@ Rankings, higher = better. Cost reflects what I actually pay (OpenAI is near-fre
 | Model    | Cost | Intelligence | Taste |
 | -------- | ---- | ------------ | ----- |
 | gpt-6.2-sol  | 9    | 8            | 5     |
-| sonnet-5.5 | 5    | 5            | 6     |
+| sonnet-5.6 | 5    | 5            | 6     |
 | opus-5.6 | 4    | 7            | 9     |
 | fable-5.1  | 2    | 9            | 9     |
 
@@ -15,12 +15,12 @@ How to apply:
 
 - These are defaults, not limits. You have standing permission to override them: if a cheaper model's output doesn't meet the bar, rerun or redo the work with a smarter model without asking. Judge the output, not the price tag. Escalating costs less than shipping mediocre work.
 - Don't let cost prevent you from using the right model for the job. Instead, take advantage of cheaper options to get more information and try things before moving the work to a more expensive option.
-- Bulk/mechanical work (clear-spec implementation, data analysis, migrations): sonnet-5.5.
+- Bulk/mechanical work (clear-spec implementation, data analysis, migrations): sonnet-5.6.
 - gpt-6.2-sol is for another opinion only: reviewing or judging work, plus computer use when needed. It doesn't write code, tests or docs. Anything beyond that needs my consent first.
 - Anything user-facing (UI, copy, API design) needs taste ≥ 7.
 - Reviews of plans/implementations: opus-5.6 and gpt-6.2-sol, both on high effort. The `review-panel` skill runs exactly these two.
 - Never use Haiku.
-- Claude models (sonnet-5.5, opus-5.6, fable-5.1) run via the Agent/Workflow model parameter.
+- Claude models (sonnet-5.6, opus-5.6, fable-5.1) run via the Agent/Workflow model parameter.
 
 Using gpt-6.2-sol inside workflows and subagents (the model parameter only takes Claude models):
 - Reviews go through the `codex-review` skill, which runs Codex via `~/.claude/bin/codex-run.sh`, which owns the model pin, timeout and completion sentinel, normally from the `codex-runner` agent (`~/.claude/agents/common/codex-runner.md`), inline when the caller is itself a subagent. Never call `codex` by hand and never hand-roll a wrapper agent: a hand-rolled run has no sentinel and goes dark.
